@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatDpt</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-neutral-900 overflow-x-hidden text-white pb-34">
+
+    <div class="container mx-auto max-w-3xl py-10 px-5" id="chat-container">
+        <!-- Messages Goes Here -->
+        <!-- user messages -->
+
+        <!-- assistence message -->
+        <div class="max-w-fit">I am Fine, Thank you for asking</div>
+
+        <!-- Bottom Chat UI -->
+        <div class="fixed inset-x-0 bottom-0 flex w-full justify-center items-center">
+            <div class="bg-neutral-800 p-4 w-full max-w-3xl rounded-xl mb-4">
+                <textarea class="w-full outline-none resize-none" name="" id="input-element"></textarea>
+                <div class="flex justify-end">
+                    <button
+                        class="bg-white text-black py-1 px-4 rounded-full flex justify-end font-semibold cursor-pointer hover:bg-gray-300"
+                        id="ask">Ask</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="./script.js"></script>
+</body>
+
+</html>
