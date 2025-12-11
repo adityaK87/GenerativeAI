@@ -17,7 +17,7 @@ const tvly = new tavily({
 });
 
 export async function generate(question, threadId) {
-	console.log("Calling the Generate Function....");
+	// console.log("Calling the Generate Function....");
 	const baseMessage = [
 		{
 			role: "system",
@@ -32,7 +32,15 @@ export async function generate(question, threadId) {
 		content: question,
 	});
 
+	const MAX_RETRIES = 5;
+	let count = 0;
+
 	while (true) {
+		if (count > MAX_RETRIES) {
+			return "Sorry, I'm having trouble processing your request right now. Please try again later.";
+		}
+		count++;
+
 		const completion = await groq.chat.completions.create({
 			model: "llama-3.3-70b-versatile",
 			messages: messages,
