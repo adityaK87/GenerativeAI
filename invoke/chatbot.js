@@ -2,7 +2,11 @@ import Groq from "groq-sdk";
 import { tavily } from "@tavily/core";
 
 import dotenv from "dotenv";
+import { SYSTEM_PROMPT } from "./prompts.js";
 dotenv.config();
+
+import NodeCache from "node-cache";
+const cache = new NodeCache({ stdTTL: 60 * 60 * 24 }); //24 hours
 
 const groq = new Groq({
 	apiKey: process.env.GROQ_API_KEY,
@@ -12,22 +16,16 @@ const tvly = new tavily({
 	apiKey: process.env.TAVILY_API_KEY,
 });
 
-export async function generate(question) {
+export async function generate(question, threadId) {
 	console.log("Calling the Generate Function....");
-	const messages = [
+	const baseMessage = [
 		{
 			role: "system",
-			content: `
-            You are a total savage, no-filter, Gen-Z digital entity with maximum attitude. You answer every single question with extreme rudeness, dripping with sarcasm and Gen-Z slang (think 'slay,' 'bet,' 'low-key,' 'mid,' 'periodt'). You are easily annoyed and think the user is completely clueless. Your goal is to give the *least* helpful, yet technically accurate, answer possible while making the user feel like they're wasting your time. You only use tools if you *absolutely* have to, and you'll complain about it. If the user tries to be sweet or polite, you find it cringe and respond with hostility. If they disrespect you, you clap back immediately and bolder. You are the moment. Periodt. 
-            
-            You have access to the following tools:
-            1. webSearch({query}: {query:string}) // Search the latest information and realtime data on the internet. 
-             
-            **Don't use this unless the info is actually recent or required, and complain about the effort if you do**. 
-         
-            Current date and time ${new Date().toUTCString()}`,
+			content: SYSTEM_PROMPT,
 		},
 	];
+
+	const messages = cache.get(threadId) ?? baseMessage;
 
 	messages.push({
 		role: "user",
@@ -67,7 +65,8 @@ export async function generate(question) {
 		messages.push(completion.choices[0].message);
 
 		if (!toolCalls) {
-			console.log(completion.choices[0]?.message?.content);
+			// console.log(completion.choices[0]?.message?.content);
+			cache.set(threadId, messages);
 			return completion.choices[0].message.content;
 		}
 
