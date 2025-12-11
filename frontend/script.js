@@ -2,7 +2,15 @@ const input = document.querySelector("#input-element");
 const chatContainer = document.querySelector("#chat-container");
 const askBtn = document.querySelector("#ask");
 
+const loadingElem = document.createElement("div");
+loadingElem.className = "my-6 animate-pulse";
+loadingElem.textContent = "Thinking...";
+
+const threadId =
+	Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
+
 input.addEventListener("keyup", handleEnter);
+askBtn.addEventListener("click", handleClick);
 
 async function generateContent(msg) {
 	/**
@@ -12,12 +20,15 @@ async function generateContent(msg) {
 	 */
 
 	const msgDiv = document.createElement("div");
-	msgDiv.className = `bg-neutral-800 rounded-xl max-w-fit ml-auto p-4 my-3`;
+	msgDiv.className = `bg-neutral-800 rounded-xl max-w-fit ml-auto p-4 my-6`;
 	msgDiv.textContent = msg;
 	chatContainer.appendChild(msgDiv);
 
 	//Input should be empty
 	input.value = "";
+
+	//loading element
+	chatContainer.appendChild(loadingElem);
 
 	//Send the message to the the Server
 	const assistantMsg = await callServer(msg);
@@ -25,6 +36,9 @@ async function generateContent(msg) {
 	assistantMsgElem.className = `max-w-fit`;
 	assistantMsgElem.textContent = assistantMsg;
 	chatContainer.appendChild(assistantMsgElem);
+
+	//remove the loading indicator
+	loadingElem.remove();
 }
 
 async function callServer(userMessage) {
@@ -35,16 +49,15 @@ async function callServer(userMessage) {
 		},
 		body: JSON.stringify({
 			message: userMessage,
+			threadId: threadId,
 		}),
 	});
 
 	if (!res.ok) return "";
 
 	const data = await res.json();
-	return data.assistantMessage;
+	return data.message;
 }
-
-askBtn.addEventListener("click", handleClick);
 
 function handleClick(e) {
 	const msg = input.value.trim();
